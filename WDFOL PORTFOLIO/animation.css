@@ -1,0 +1,260 @@
+/*
+ * animations.css — LSC Portfolio
+ * Scroll Reveal Animation System
+ * ─────────────────────────────────────────────────────────────
+ * Classes:
+ *   [data-reveal]              — base trigger (replaces .reveal)
+ *   [data-reveal="up"]         — fade + slide up (default)
+ *   [data-reveal="down"]       — fade + slide down
+ *   [data-reveal="left"]       — fade + slide from left
+ *   [data-reveal="right"]      — fade + slide from right
+ *   [data-reveal="scale"]      — fade + subtle scale up
+ *   [data-reveal="flip"]       — fade + subtle rotateX
+ *   [data-reveal-delay="1–6"]  — stagger delays
+ *   [data-reveal-group]        — parent that staggers children auto
+ * ─────────────────────────────────────────────────────────────
+ */
+
+/* ── REDUCED MOTION: respect user preference ── */
+@media (prefers-reduced-motion: reduce) {
+    [data-reveal],
+    [data-reveal-group] > * {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+}
+
+/* ══════════════════════════════════════════════
+   BASE STATE — hidden before scroll triggers
+══════════════════════════════════════════════ */
+[data-reveal] {
+    opacity: 0;
+    will-change: opacity, transform;
+    transition:
+        opacity  0.75s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Direction variants ── */
+[data-reveal="up"],
+[data-reveal] {
+    transform: translateY(42px);
+}
+
+[data-reveal="down"] {
+    transform: translateY(-42px);
+}
+
+[data-reveal="left"] {
+    transform: translateX(-52px);
+}
+
+[data-reveal="right"] {
+    transform: translateX(52px);
+}
+
+[data-reveal="scale"] {
+    transform: scale(0.93);
+}
+
+[data-reveal="flip"] {
+    transform: perspective(600px) rotateX(10deg) translateY(30px);
+    transform-origin: top center;
+}
+
+/* ══════════════════════════════════════════════
+   VISIBLE STATE — triggered by JS
+══════════════════════════════════════════════ */
+[data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+/* ══════════════════════════════════════════════
+   STAGGER DELAYS
+══════════════════════════════════════════════ */
+[data-reveal-delay="1"] { transition-delay: 0.08s; }
+[data-reveal-delay="2"] { transition-delay: 0.18s; }
+[data-reveal-delay="3"] { transition-delay: 0.28s; }
+[data-reveal-delay="4"] { transition-delay: 0.38s; }
+[data-reveal-delay="5"] { transition-delay: 0.48s; }
+[data-reveal-delay="6"] { transition-delay: 0.58s; }
+
+/* ══════════════════════════════════════════════
+   AUTO-STAGGER GROUP
+   Parent gets [data-reveal-group], children animate in sequence
+══════════════════════════════════════════════ */
+[data-reveal-group] > * {
+    opacity: 0;
+    transform: translateY(36px);
+    transition:
+        opacity  0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-reveal-group].is-visible > *:nth-child(1)  { opacity: 1; transform: none; transition-delay: 0.05s; }
+[data-reveal-group].is-visible > *:nth-child(2)  { opacity: 1; transform: none; transition-delay: 0.13s; }
+[data-reveal-group].is-visible > *:nth-child(3)  { opacity: 1; transform: none; transition-delay: 0.21s; }
+[data-reveal-group].is-visible > *:nth-child(4)  { opacity: 1; transform: none; transition-delay: 0.29s; }
+[data-reveal-group].is-visible > *:nth-child(5)  { opacity: 1; transform: none; transition-delay: 0.37s; }
+[data-reveal-group].is-visible > *:nth-child(6)  { opacity: 1; transform: none; transition-delay: 0.45s; }
+[data-reveal-group].is-visible > *:nth-child(7)  { opacity: 1; transform: none; transition-delay: 0.53s; }
+[data-reveal-group].is-visible > *:nth-child(8)  { opacity: 1; transform: none; transition-delay: 0.61s; }
+
+/* ══════════════════════════════════════════════
+   SECTION ENTRANCE — whole sections slide in
+   Applied to <section> directly via JS
+══════════════════════════════════════════════ */
+.section-enter {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+        opacity  0.9s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.section-enter.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+/* ══════════════════════════════════════════════
+   LINE REVEAL — decorative underline wipe
+   Add .line-reveal to <hr> or decorative dividers
+══════════════════════════════════════════════ */
+.line-reveal {
+    transform: scaleX(0);
+    transform-origin: left;
+    opacity: 1 !important;
+    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.line-reveal.is-visible {
+    transform: scaleX(1) !important;
+}
+
+/* ══════════════════════════════════════════════
+   COUNTER NUMBER — pulse in
+══════════════════════════════════════════════ */
+[data-reveal="counter"] {
+    opacity: 0;
+    transform: scale(0.8);
+    transition:
+        opacity  0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
+        transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+[data-reveal="counter"].is-visible {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* ══════════════════════════════════════════════
+   FOOTER ROWS — subtle fade per row
+══════════════════════════════════════════════ */
+.footer-reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+        opacity  0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.footer-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+.footer-reveal:nth-child(1) { transition-delay: 0.0s; }
+.footer-reveal:nth-child(2) { transition-delay: 0.1s; }
+.footer-reveal:nth-child(3) { transition-delay: 0.2s; }
+
+/* ══════════════════════════════════════════════
+   HERO SEQUENCE — staggered entrance on load
+   Applied to hero children; triggered immediately
+══════════════════════════════════════════════ */
+.hero-seq {
+    opacity: 0;
+    transform: translateY(32px);
+    animation: heroSeqIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-play-state: paused;
+}
+
+.hero-seq.play { animation-play-state: running; }
+
+.hero-seq:nth-child(1) { animation-delay: 0.15s; }
+.hero-seq:nth-child(2) { animation-delay: 0.28s; }
+.hero-seq:nth-child(3) { animation-delay: 0.41s; }
+.hero-seq:nth-child(4) { animation-delay: 0.54s; }
+.hero-seq:nth-child(5) { animation-delay: 0.67s; }
+
+@keyframes heroSeqIn {
+    from { opacity: 0; transform: translateY(32px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ══════════════════════════════════════════════
+   CARD HOVER LIFT — consistent across all pages
+   Overrides any per-page inconsistencies
+══════════════════════════════════════════════ */
+.project-card,
+.cert-card,
+.platform-card,
+.online-card,
+.contact-card {
+    transition:
+        transform  0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.35s ease,
+        background  0.35s ease;
+}
+
+/* ══════════════════════════════════════════════
+   SKILL BAR ANIMATION
+══════════════════════════════════════════════ */
+.bar-fill {
+    width: 0 !important;
+    transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.bar-fill.animated {
+    width: var(--bar-width) !important;
+}
+
+/* ══════════════════════════════════════════════
+   PAGE TRANSITION OVERLAY
+   Matches existing .page-transition in each page
+══════════════════════════════════════════════ */
+.page-transition {
+    position: fixed;
+    inset: 0;
+    background: #dd0000;
+    z-index: 99996;
+    transform: translateY(100%);
+    transition: transform 0.55s cubic-bezier(0.76, 0, 0.24, 1);
+    pointer-events: none;
+}
+
+.page-transition.entering {
+    transform: translateY(0%);
+}
+
+/* ══════════════════════════════════════════════
+   MARQUEE — consistent across blog/pages
+══════════════════════════════════════════════ */
+@keyframes marquee    { 0% { transform: translateX(0); }    100% { transform: translateX(-50%); } }
+@keyframes marqueeRev { 0% { transform: translateX(-50%); } 100% { transform: translateX(0); } }
+
+/* ══════════════════════════════════════════════
+   MOBILE — reduce motion intensity on small screens
+══════════════════════════════════════════════ */
+@media (max-width: 768px) {
+    [data-reveal="left"]  { transform: translateX(-28px); }
+    [data-reveal="right"] { transform: translateX(28px); }
+    [data-reveal="up"],
+    [data-reveal]         { transform: translateY(28px); }
+    [data-reveal="flip"]  { transform: translateY(20px); }
+
+    [data-reveal-group] > * { transform: translateY(22px); }
+}

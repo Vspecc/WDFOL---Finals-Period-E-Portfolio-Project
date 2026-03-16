@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog | Lienne Sebastian Cunanan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="animations.css">
+    <style>
+
+    /* ══════════════════════════
+       TOKENS & RESET
+    ══════════════════════════ */
+    :root {
+        --bg:          #050505;
+        --bg2:         #0c0c0c;
+        --bg3:         #111;
+        --text:        #f0f0f0;
+        --muted:       #777;
+        --faint:       #2a2a2a;
+        --accent:      #dd0000;
+        --accent2:     #ff3333;
+        --accent-dim:  rgba(220,0,0,0.08);
+        --accent-glow: rgba(220,0,0,0.4);
+        --border:      rgba(255,255,255,0.06);
+        --border-red:  rgba(220,0,0,0.22);
+        --ease:        cubic-bezier(0.23,1,0.32,1);
+        --ease-spring: cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; line-height: 1.7; cursor: none; }
+    ::selection { background: var(--accent); color: #fff; }
+    ::-webkit-scrollbar { width: 2px; }
+    ::-webkit-scrollbar-thumb { background: var(--accent); }
+    ::-webkit-scrollbar-track { background: transparent; }
+
+    /* ══════════════════════════
+       CUSTOM CURSOR
+    ══════════════════════════ */
+    .cursor-dot  { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; position: fixed; top:0; left:0; pointer-events:none; z-index:99999; will-change: transform; }
+    .cursor-ring { width: 34px; height: 34px; border: 1.5px solid rgba(220,0,0,0.5); border-radius: 50%; position: fixed; top:0; left:0; pointer-events:none; z-index:99998; will-change:transform; transition: width .25s ease, height .25s ease, background .25s ease, border-color .25s ease; }
+    .cursor-ring.hovered { width: 56px; height: 56px; border-color: var(--accent); background: var(--accent-dim); }
+    .cursor-ring.clicking { transform: scale(0.8) !important; }
+
+    /* ══════════════════════════
+       NOISE + BG
+    ══════════════════════════ */
+    body::after {
+        content:""; position:fixed; inset:0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+        pointer-events:none; z-index:9999; opacity:0.28; mix-blend-mode:overlay;
+    }
+    .bg-layer { position:fixed; inset:0; z-index:-1; overflow:hidden; }
+    .bg-orb { position:absolute; border-radius:50%; filter:blur(120px); will-change:transform; }
+    .bg-orb-1 { width:800px; height:800px; background:radial-gradient(circle, rgba(180,0,0,0.12) 0%, transparent 70%); top:-250px; left:-200px; animation:o1 24s infinite alternate ease-in-out; }
+    .bg-orb-2 { width:600px; height:600px; background:radial-gradient(circle, rgba(100,0,0,0.09) 0%, transparent 70%); bottom:-120px; right:-120px; animation:o2 30s infinite alternate ease-in-out; }
+    .bg-orb-3 { width:400px; height:400px; background:radial-gradient(circle, rgba(180,0,0,0.05) 0%, transparent 70%); top:50%; left:50%; transform:translate(-50%,-50%); animation:o3 18s infinite alternate ease-in-out; }
+    @keyframes o1 { to { transform:translate(100px,80px) scale(1.15); } }
+    @keyframes o2 { to { transform:translate(-80px,-60px) scale(1.1); } }
+    @keyframes o3 { to { transform:translate(-50%,-50%) scale(1.3) rotate(30deg); } }
+    .bg-grid { position:fixed; inset:0; z-index:-1; background-image:linear-gradient(rgba(255,255,255,0.01) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.01) 1px,transparent 1px); background-size:72px 72px; }
+
+    /* ══════════════════════════
+       SCROLL PROGRESS
+    ══════════════════════════ */
+    .scroll-progress { position:fixed; top:0; left:0; height:2px; background:linear-gradient(90deg, var(--accent), var(--accent2)); box-shadow:0 0 12px var(--accent-glow); z-index:99997; width:0%; }
+    .page-transition { position:fixed; inset:0; background:var(--accent); z-index:99996; transform:translateY(100%); transition:transform 0.55s cubic-bezier(0.76,0,0.24,1); pointer-events:none; }
+    .page-transition.entering { transform:translateY(0%); }
+
+    /* ══════════════════════════
+       PILL NAV
+    ══════════════════════════ */
+    .pill-nav { position:fixed; top:22px; left:50%; transform:translateX(-50%); background:#111; border-radius:100px; padding:9px 12px; display:flex; align-items:center; gap:2px; box-shadow:0 8px 32px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.07),inset 0 1px 0 rgba(255,255,255,0.05); z-index:9999; animation:navDrop 0.8s var(--ease-spring) 0.3s both; }
+    @keyframes navDrop { from { transform:translateX(-50%) translateY(-70px); opacity:0; } to { transform:translateX(-50%) translateY(0); opacity:1; } }
+    .pill-nav .nav-item { display:flex; align-items:center; gap:0; padding:9px 13px; border-radius:100px; cursor:none; text-decoration:none; color:rgba(255,255,255,0.38); white-space:nowrap; overflow:hidden; transition:background .38s var(--ease-spring),color .28s ease,padding .38s var(--ease-spring),gap .38s var(--ease-spring); }
+    .pill-nav .nav-item:hover { background:#1e1e1e; color:#fff; padding:9px 18px; gap:9px; }
+    .pill-nav .nav-item:hover .nav-label { max-width:90px; opacity:1; }
+    .pill-nav .nav-item.active { background:#252525; color:#fff; padding:9px 18px; gap:9px; box-shadow:0 0 0 1px rgba(255,255,255,0.1); }
+    .pill-nav .nav-item.active .nav-label { max-width:90px; opacity:1; }
+    .pill-nav .nav-item[data-page="blog.html"].active { background:rgba(220,0,0,0.18); color:var(--accent2); box-shadow:0 0 0 1px var(--border-red),0 0 18px rgba(220,0,0,0.12); }
+    .pill-nav .nav-icon { font-size:1rem; flex-shrink:0; width:18px; height:18px; display:flex; align-items:center; justify-content:center; transition:transform 0.35s var(--ease-spring); }
+    .pill-nav .nav-item.active .nav-icon, .pill-nav .nav-item:hover .nav-icon { transform:scale(1.08); }
+    .pill-nav .nav-label { font-size:0.8rem; font-weight:600; max-width:0; opacity:0; overflow:hidden; pointer-events:none; transition:max-width .38s var(--ease-spring),opacity .22s ease; }
+
+    /* ══════════════════════════
+       REVEAL SYSTEM
+    ══════════════════════════ */
+    .reveal { opacity:0; transform:translateY(32px); transition:opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+    .reveal.is-visible { opacity:1; transform:translateY(0); }
+    .reveal-left { opacity:0; transform:translateX(-36px); transition:opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+    .reveal-left.is-visible { opacity:1; transform:translateX(0); }
+    .reveal-right { opacity:0; transform:translateX(36px); transition:opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+    .reveal-right.is-visible { opacity:1; transform:translateX(0); }
+    .reveal-delay-1 { transition-delay:0.1s; }
+    .reveal-delay-2 { transition-delay:0.2s; }
+    .reveal-delay-3 { transition-delay:0.3s; }
+    .reveal-delay-4 { transition-delay:0.4s; }
+
+    /* ══════════════════════════
+       LAYOUT
+    ══════════════════════════ */
+    .container { max-width:1180px; margin:0 auto; padding:0 3rem; }
+
+    /* ══════════════════════════
+       HERO — SPLIT LAYOUT
+    ══════════════════════════ */
+    .blog-hero {
+        padding: 130px 0 0;
+        position: relative;
+        overflow: hidden;
+        min-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+    }
+
+    /* Giant background text */
+    .hero-bg-text {
+        position: absolute;
+        bottom: -0.15em;
+        left: -0.02em;
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: clamp(16rem, 30vw, 28rem);
+        line-height: 1;
+        color: transparent;
+        -webkit-text-stroke: 1px rgba(255,255,255,0.03);
+        pointer-events: none;
+        user-select: none;
+        white-space: nowrap;
+        letter-spacing: -2px;
+        z-index: 0;
+    }
+
+    /* Diagonal red slab */
+    .hero-slab {
+        position: absolute;
+        top: 0; right: -5%;
+        width: 42%;
+        height: 100%;
+        background: linear-gradient(170deg, rgba(220,0,0,0.06) 0%, transparent 60%);
+        border-left: 1px solid rgba(220,0,0,0.08);
+        clip-path: polygon(12% 0, 100% 0, 100% 100%, 0% 100%);
+        pointer-events: none;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+        padding-bottom: 5rem;
+    }
+
+    .hero-eyebrow {
+        display: inline-flex; align-items: center; gap: 14px;
+        font-size: 0.6rem; text-transform: uppercase; letter-spacing: 6px;
+        color: var(--accent); font-weight: 700; margin-bottom: 2rem;
+        opacity: 0; animation: slideIn 0.7s var(--ease) 0.5s forwards;
+    }
+    .hero-eyebrow .line { display: block; width: 36px; height: 1px; background: var(--accent); }
+    .hero-eyebrow .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100% { opacity:1; box-shadow:0 0 0 0 rgba(220,0,0,0.4); } 50% { opacity:0.6; box-shadow:0 0 0 6px rgba(220,0,0,0); } }
+
+    .hero-title {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: clamp(5rem, 12vw, 10rem);
+        letter-spacing: 2px; line-height: 0.88;
+        margin-bottom: 3rem;
+    }
+    .hero-title .line1 {
+        display: block;
+        opacity: 0; animation: slideIn 0.8s var(--ease) 0.65s forwards;
+    }
+    .hero-title .line2 {
+        display: block;
+        color: var(--accent);
+        text-shadow: 0 0 80px rgba(220,0,0,0.3);
+        opacity: 0; animation: slideIn 0.8s var(--ease) 0.8s forwards;
+    }
+    .hero-title .line3 {
+        display: block;
+        -webkit-text-stroke: 1px rgba(255,255,255,0.2);
+        color: transparent;
+        opacity: 0; animation: slideIn 0.8s var(--ease) 0.95s forwards;
+    }
+
+    @keyframes slideIn { from { opacity:0; transform:translateY(40px); } to { opacity:1; transform:translateY(0); } }
+
+    .hero-bottom {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        align-items: flex-end;
+        padding-bottom: 0;
+        opacity: 0; animation: slideIn 0.7s var(--ease) 1.15s forwards;
+    }
+
+    .hero-desc {
+        font-size: 0.9rem; color: var(--muted);
+        line-height: 1.85; font-style: italic;
+        max-width: 380px;
+        border-left: 2px solid var(--accent);
+        padding-left: 1.5rem;
+    }
+
+    .hero-stats {
+        display: flex; gap: 3rem; justify-content: flex-end;
+    }
+    .stat { text-align: center; }
+    .stat-n {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 3rem; letter-spacing: 2px;
+        color: var(--accent); line-height: 1;
+        display: block;
+    }
+    .stat-l { font-size: 0.55rem; text-transform: uppercase; letter-spacing: 3.5px; color: var(--muted); display: block; margin-top: 4px; }
+
+    /* ══════════════════════════
+       MARQUEE
+    ══════════════════════════ */
+    .marquee-wrap {
+        overflow: hidden;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        background: var(--bg2);
+        padding: 0.9rem 0;
+        white-space: nowrap;
+        margin-top: 0;
+        position: relative;
+    }
+    .marquee-wrap::before, .marquee-wrap::after {
+        content: ""; position:absolute; top:0; bottom:0; width:120px; z-index:1; pointer-events:none;
+    }
+    .marquee-wrap::before { left:0; background:linear-gradient(90deg, var(--bg2), transparent); }
+    .marquee-wrap::after  { right:0; background:linear-gradient(-90deg, var(--bg2), transparent); }
+    .marquee-track { display:inline-flex; animation:mq 50s linear infinite; }
+    .marquee-track:hover { animation-play-state:paused; }
+    .mq-item { display:inline-flex; align-items:center; gap:2rem; padding:0 2.5rem; font-size:0.65rem; text-transform:uppercase; letter-spacing:4px; color:#333; }
+    .mq-item strong { font-family:'Bebas Neue',sans-serif; font-size:1rem; letter-spacing:5px; color:var(--accent); }
+    .mq-sep { color:#222; font-size:0.7rem; }
+    @keyframes mq { 0% { transform:translateX(0); } 100% { transform:translateX(-50%); } }
+
+    /* ══════════════════════════
+       FILTER BAR
+    ══════════════════════════ */
+    .filter-section {
+        padding: 4rem 0 2rem;
+    }
+    .filter-bar {
+        display: flex; align-items: center;
+        justify-content: space-between;
+        gap: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--border);
+    }
+    .filter-left {
+        display: flex; align-items: center; gap: 1.5rem;
+    }
+    .filter-label {
+        font-size: 0.58rem; text-transform: uppercase;
+        letter-spacing: 4px; color: var(--muted);
+        white-space: nowrap;
+    }
+    .filter-pills { display:flex; gap:6px; flex-wrap:wrap; }
+    .pill {
+        padding: 0.4rem 1.2rem; border-radius: 100px;
+        border: 1px solid var(--border);
+        background: transparent; color: var(--muted);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.58rem; text-transform: uppercase;
+        letter-spacing: 2px; font-weight: 600;
+        cursor: none; transition: all 0.35s var(--ease);
+        position: relative; overflow: hidden;
+    }
+    .pill::before { content:""; position:absolute; inset:0; background:var(--accent); transform:translateY(100%); transition:transform 0.4s var(--ease); z-index:0; }
+    .pill span { position:relative; z-index:1; }
+    .pill:hover { border-color:rgba(220,0,0,0.5); color:#fff; }
+    .pill:hover::before { transform:translateY(0); }
+    .pill.active { background:var(--accent); border-color:var(--accent); color:#fff; box-shadow:0 0 20px rgba(220,0,0,0.25); }
+    .pill.active::before { transform:translateY(0); }
+
+    .post-count {
+        font-family: 'DM Mono', monospace;
+        font-size: 0.6rem; color: var(--muted);
+        letter-spacing: 2px; white-space: nowrap;
+    }
+    .post-count span { color: var(--accent); }
+
+    /* ══════════════════════════
+       BLOG GRID — CARD LAYOUT
+    ══════════════════════════ */
+    .blog-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+        margin-top: 0;
+    }
+
+    /* Featured card — spans 2 cols */
+    .blog-card.featured {
+        grid-column: span 2;
+    }
+
+    .blog-card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        cursor: none;
+        transition: border-color 0.45s var(--ease), background 0.45s var(--ease), transform 0.45s var(--ease), box-shadow 0.45s var(--ease);
+        border-radius: 2px;
+    }
+
+    /* Animated top border */
+    .blog-card::before {
+        content:"";
+        position:absolute; top:0; left:0; right:0; height:2px;
+        background:linear-gradient(90deg, var(--accent), var(--accent2), transparent);
+        transform:scaleX(0); transform-origin:left;
+        transition:transform 0.55s var(--ease);
+        z-index:2;
+    }
+    .blog-card:hover::before { transform:scaleX(1); }
+    .blog-card:hover {
+        border-color:rgba(220,0,0,0.22);
+        background:rgba(13,13,13,1);
+        transform: translateY(-6px);
+        box-shadow: 0 24px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(220,0,0,0.06);
+    }
+
+    /* Featured card gets stronger hover */
+    .blog-card.featured:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(220,0,0,0.08);
+    }
+
+    /* Corner tag */
+    .card-corner {
+        position:absolute; top:0; right:0; z-index:3;
+        background:var(--accent);
+        color:#fff;
+        font-size:0.48rem; font-weight:700;
+        text-transform:uppercase; letter-spacing:2px;
+        padding:5px 14px;
+        clip-path:polygon(8px 0, 100% 0, 100% 100%, 0 100%);
+        transition:background 0.3s;
+        letter-spacing: 3px;
+    }
+
+    /* Number watermark */
+    .card-num {
+        position:absolute; bottom:-0.1em; right:0.1em;
+        font-family:'Bebas Neue',sans-serif;
+        font-size:8rem; line-height:1;
+        color:rgba(255,255,255,0.018);
+        pointer-events:none; user-select:none;
+        transition:color 0.4s var(--ease), transform 0.6s var(--ease);
+        z-index:0;
+    }
+    .blog-card:hover .card-num { color:rgba(220,0,0,0.035); transform: scale(1.05); }
+
+    /* Card image banner */
+    .card-image {
+        width: 100%;
+        aspect-ratio: 16/7;
+        overflow: hidden;
+        position: relative;
+        background: #0a0a0a;
+        flex-shrink: 0;
+    }
+    .blog-card.featured .card-image { aspect-ratio: 16/6; }
+
+    .card-image-inner {
+        width: 100%; height: 100%;
+        background: linear-gradient(135deg, #111 0%, #1a0a0a 50%, #0d0d0d 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 6rem;
+        color: rgba(220,0,0,0.07);
+        letter-spacing: 4px;
+        overflow: hidden;
+        position: relative;
+        transition: transform 0.6s var(--ease);
+    }
+    .blog-card:hover .card-image-inner { transform: scale(1.04); }
+
+    /* Decorative lines on card image */
+    .card-image-inner::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: 
+            repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 60px,
+                rgba(220,0,0,0.015) 60px,
+                rgba(220,0,0,0.015) 61px
+            );
+    }
+
+    /* Gradient overlay on image */
+    .card-image::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to bottom, transparent 20%, rgba(12,12,12,0.8) 100%);
+        z-index: 1;
+    }
+
+    /* Category icon in image */
+    .card-image-icon {
+        position: absolute;
+        bottom: 1rem; left: 1.5rem;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.52rem;
+        text-transform: uppercase;
+        letter-spacing: 2.5px;
+        font-weight: 700;
+        color: rgba(255,255,255,0.4);
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    .card-image-icon i {
+        color: var(--accent);
+        font-size: 0.8rem;
+    }
+
+    .card-inner {
+        padding: 2rem 2.2rem 1.8rem;
+        flex:1; display:flex; flex-direction:column;
+        position:relative; z-index:1;
+    }
+
+    .featured .card-inner { padding: 2.5rem 2.8rem 2rem; }
+
+    .card-meta {
+        display:flex; align-items:center; gap:10px;
+        margin-bottom:1.2rem; flex-wrap: wrap;
+    }
+    .cat-tag {
+        font-size:0.5rem; text-transform:uppercase;
+        letter-spacing:2.5px; font-weight:700;
+        color:var(--accent); border:1px solid var(--border-red);
+        background:var(--accent-dim);
+        padding:3px 10px;
+        transition:all 0.3s;
+    }
+    .blog-card:hover .cat-tag { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .card-date { font-size:0.54rem; text-transform:uppercase; letter-spacing:2px; color:var(--muted); }
+    .card-read { margin-left:auto; font-size:0.52rem; text-transform:uppercase; letter-spacing:2px; color:var(--muted); display:flex; align-items:center; gap:5px; }
+    .card-read i { color:var(--accent); font-size:0.58rem; }
+
+    .card-title {
+        font-family:'Bebas Neue',sans-serif;
+        letter-spacing:1.5px; line-height:1.05;
+        margin-bottom:0.9rem;
+        transition:letter-spacing 0.4s var(--ease), color 0.3s;
+    }
+    .featured .card-title { font-size:clamp(2rem,3.5vw,2.8rem); margin-bottom:1.2rem; }
+    .card-title { font-size:clamp(1.4rem,2.2vw,1.85rem); }
+    .blog-card:hover .card-title { letter-spacing:2.5px; }
+    .card-title .hl { color:var(--accent); }
+
+    .card-excerpt {
+        font-size:0.8rem; color:var(--muted);
+        line-height:1.8; flex:1;
+        margin-bottom:1.8rem;
+    }
+    .featured .card-excerpt { font-size:0.88rem; max-width:480px; }
+
+    /* Reading progress bar on card */
+    .card-progress-bar {
+        height: 1px;
+        background: var(--border);
+        margin-bottom: 1.4rem;
+        position: relative;
+        overflow: hidden;
+    }
+    .card-progress-bar::after {
+        content: "";
+        position: absolute;
+        left: 0; top: 0; bottom: 0;
+        background: var(--accent);
+        width: 0%;
+        transition: width 0.6s var(--ease);
+    }
+    .blog-card:hover .card-progress-bar::after { width: 100%; }
+
+    .card-action {
+        display:inline-flex; align-items:center; gap:10px;
+        font-size:0.56rem; text-transform:uppercase;
+        letter-spacing:3px; font-weight:700;
+        color:var(--muted); border:1px solid var(--border);
+        padding:0.6rem 1.3rem;
+        transition:all 0.4s var(--ease);
+        align-self:flex-start;
+        position:relative; overflow:hidden;
+    }
+    .card-action::before { content:""; position:absolute; inset:0; background:var(--accent); transform:translateX(-101%); transition:transform 0.4s var(--ease); z-index:0; }
+    .card-action span, .card-action i { position:relative; z-index:1; }
+    .card-action i { transition:transform 0.4s var(--ease-spring); }
+    .blog-card:hover .card-action { border-color:var(--accent); color:#fff; }
+    .blog-card:hover .card-action::before { transform:translateX(0); }
+    .blog-card:hover .card-action i { transform:translateX(4px); }
+
+    /* Horizontal divider line in card */
+    .card-divider {
+        height:1px; background: linear-gradient(90deg, var(--border), transparent);
+        margin: 0 0 1.5rem;
+        transition:background 0.4s;
+    }
+    .blog-card:hover .card-divider { background: linear-gradient(90deg, var(--border-red), transparent); }
+
+    /* ══════════════════════════
+       MODAL OVERLAY
+    ══════════════════════════ */
+    .modal-overlay {
+        position:fixed; inset:0;
+        background:rgba(0,0,0,0.92);
+        backdrop-filter:blur(18px) saturate(0.5);
+        z-index:10000;
+        opacity:0; pointer-events:none;
+        transition:opacity 0.5s var(--ease);
+        display:flex; align-items:center; justify-content:center;
+        padding:2rem;
+    }
+    .modal-overlay.open { opacity:1; pointer-events:all; }
+
+    .modal-box {
+        background:var(--bg2);
+        border:1px solid var(--border-red);
+        max-width:780px; width:100%;
+        max-height:88vh;
+        overflow-y:auto;
+        position:relative;
+        transform:translateY(40px) scale(0.96);
+        transition:transform 0.5s var(--ease);
+        box-shadow:0 40px 120px rgba(0,0,0,0.8), 0 0 0 1px rgba(220,0,0,0.05);
+    }
+    .modal-overlay.open .modal-box { transform:translateY(0) scale(1); }
+
+    /* Scrollbar in modal */
+    .modal-box::-webkit-scrollbar { width:2px; }
+    .modal-box::-webkit-scrollbar-thumb { background:var(--accent); }
+
+    .modal-header {
+        padding: 3rem 3.5rem 0;
+        position:sticky; top:0;
+        background:var(--bg2);
+        border-bottom:1px solid var(--border);
+        padding-bottom:2rem;
+        z-index:1;
+    }
+    .modal-header::before {
+        content:""; position:absolute;
+        top:0; left:0; right:0; height:2px;
+        background:linear-gradient(90deg, var(--accent), transparent);
+    }
+
+    .modal-meta { display:flex; align-items:center; gap:12px; margin-bottom:1.2rem; }
+    .modal-cat { font-size:0.55rem; text-transform:uppercase; letter-spacing:3px; font-weight:700; color:var(--accent); border:1px solid var(--border-red); background:var(--accent-dim); padding:4px 12px; }
+    .modal-date { font-size:0.55rem; text-transform:uppercase; letter-spacing:2px; color:var(--muted); }
+    .modal-readtime { font-size:0.55rem; text-transform:uppercase; letter-spacing:2px; color:var(--muted); margin-left:auto; display:flex; align-items:center; gap:5px; }
+    .modal-readtime i { color:var(--accent); }
+
+    .modal-title {
+        font-family:'Bebas Neue',sans-serif;
+        font-size:clamp(2rem,4vw,3rem);
+        letter-spacing:3px; line-height:1;
+    }
+    .modal-title .hl { color:var(--accent); }
+
+    .modal-close {
+        position:absolute; top:2rem; right:2rem;
+        width:40px; height:40px;
+        background:rgba(220,0,0,0.1);
+        border:1px solid var(--border-red);
+        color:var(--muted); font-size:1rem;
+        display:flex; align-items:center; justify-content:center;
+        cursor:none; transition:all 0.3s var(--ease);
+    }
+    .modal-close:hover { background:var(--accent); color:#fff; border-color:var(--accent); transform:rotate(90deg); }
+
+    .modal-body {
+        padding: 3rem 3.5rem 4rem;
+        position:relative;
+    }
+    /* Left accent line */
+    .modal-body::before {
+        content:""; position:absolute;
+        left:2rem; top:3rem; bottom:4rem; width:1px;
+        background:linear-gradient(to bottom, var(--accent), transparent);
+    }
+    .modal-body-inner { padding-left:1.5rem; }
+
+    .modal-lead {
+        font-family:'Playfair Display',serif;
+        font-size:1.1rem; font-style:italic;
+        color:rgba(240,240,240,0.65);
+        line-height:1.85; margin-bottom:2.5rem;
+        padding-bottom:2rem;
+        border-bottom:1px solid var(--border);
+    }
+    .modal-body h3 {
+        font-family:'Bebas Neue',sans-serif;
+        font-size:1.2rem; letter-spacing:4px;
+        color:var(--accent); margin:2.5rem 0 1rem;
+        text-transform:uppercase;
+    }
+    .modal-body h3:first-of-type { margin-top:0; }
+    .modal-body p { font-size:0.88rem; color:var(--muted); line-height:1.9; margin-bottom:1.4rem; }
+    .modal-body p strong { color:var(--text); font-weight:600; }
+    .modal-body blockquote { border-left:2px solid var(--accent); padding:1rem 1.5rem; margin:2rem 0; background:var(--accent-dim); font-style:italic; color:rgba(240,240,240,0.55); font-size:0.92rem; line-height:1.75; }
+    .modal-body code { font-family:'DM Mono',monospace; font-size:0.8rem; color:var(--accent2); background:rgba(220,0,0,0.07); padding:2px 6px; }
+    .modal-body ul { list-style:none; padding:0; margin-bottom:1.5rem; }
+    .modal-body ul li { font-size:0.88rem; color:var(--muted); line-height:1.8; padding-left:1.5rem; position:relative; margin-bottom:0.5rem; }
+    .modal-body ul li::before { content:"—"; position:absolute; left:0; color:var(--accent); font-weight:700; }
+
+    /* ══════════════════════════
+       ABOUT + TOPICS SECTION
+    ══════════════════════════ */
+    .about-section {
+        padding: 7rem 0 5rem;
+        border-top: 1px solid var(--border);
+        margin-top: 4rem;
+    }
+
+    .about-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7rem;
+        align-items: start;
+    }
+
+    .about-eyebrow {
+        font-size:0.58rem; text-transform:uppercase;
+        letter-spacing:5px; color:var(--accent);
+        font-weight:700; margin-bottom:1.4rem;
+        display:flex; align-items:center; gap:10px;
+    }
+    .about-eyebrow::before { content:""; display:block; width:28px; height:1px; background:var(--accent); }
+
+    .about-heading {
+        font-family:'Bebas Neue',sans-serif;
+        font-size:clamp(2.5rem,5vw,4.5rem);
+        letter-spacing:4px; line-height:0.92;
+        margin-bottom:2rem;
+    }
+    .about-heading .red { color:var(--accent); }
+
+    .about-body { font-size:0.88rem; color:var(--muted); line-height:1.9; }
+
+    /* Topics */
+    .topics-label {
+        font-size:0.58rem; text-transform:uppercase;
+        letter-spacing:5px; color:var(--accent);
+        font-weight:700; margin-bottom:2rem;
+        display:flex; align-items:center; gap:10px;
+    }
+    .topics-label::before { content:""; display:block; width:28px; height:1px; background:var(--accent); }
+
+    .topics-cloud { display:flex; flex-wrap:wrap; gap:8px; }
+    .topic-tag {
+        font-size:0.58rem; text-transform:uppercase;
+        letter-spacing:2px; color:var(--muted);
+        border:1px solid var(--border); padding:0.45rem 1rem;
+        cursor:none; transition:all 0.35s var(--ease);
+        position:relative; overflow:hidden;
+    }
+    .topic-tag::before { content:""; position:absolute; inset:0; background:var(--accent-dim); transform:scaleX(0); transform-origin:left; transition:transform 0.35s var(--ease); }
+    .topic-tag span { position:relative; z-index:1; }
+    .topic-tag:hover { border-color:var(--border-red); color:var(--text); }
+    .topic-tag:hover::before { transform:scaleX(1); }
+    .topic-count { margin-left:6px; color:var(--accent); font-size:0.55rem; }
+
+    /* ══════════════════════════
+       NEWSLETTER
+    ══════════════════════════ */
+    .nl-section { padding:5rem 0 8rem; }
+    .nl-box {
+        border:1px solid var(--border);
+        background:var(--bg2);
+        padding:4.5rem;
+        position:relative; overflow:hidden;
+        display:grid; grid-template-columns:1.3fr 1fr; gap:5rem; align-items:center;
+    }
+    .nl-box::before { content:""; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--accent),transparent); }
+    .nl-box::after { content:""; position:absolute; bottom:-20%; right:-10%; width:500px; height:500px; border-radius:50%; background:radial-gradient(circle, rgba(220,0,0,0.04), transparent 70%); pointer-events:none; }
+
+    /* Huge decorative text */
+    .nl-bg-word {
+        position:absolute; top:50%; left:0;
+        transform:translateY(-50%);
+        font-family:'Bebas Neue',sans-serif;
+        font-size:16rem; line-height:1;
+        color:transparent;
+        -webkit-text-stroke:1px rgba(255,255,255,0.02);
+        pointer-events:none; user-select:none;
+        white-space:nowrap; letter-spacing:-4px;
+    }
+
+    .nl-eyebrow { font-size:0.58rem; text-transform:uppercase; letter-spacing:5px; color:var(--accent); font-weight:700; margin-bottom:1rem; }
+    .nl-heading { font-family:'Bebas Neue',sans-serif; font-size:clamp(2.5rem,4vw,3.8rem); letter-spacing:4px; line-height:0.92; margin-bottom:1.4rem; }
+    .nl-desc { font-size:0.85rem; color:var(--muted); line-height:1.85; }
+
+    .nl-form { display:flex; flex-direction:column; gap:10px; position:relative; z-index:1; }
+    .nl-input { background:rgba(255,255,255,0.025); border:1px solid var(--border); padding:0.9rem 1.3rem; color:var(--text); font-family:'DM Sans',sans-serif; font-size:0.8rem; outline:none; transition:border-color 0.3s; width:100%; }
+    .nl-input:focus { border-color:var(--accent); }
+    .nl-input::placeholder { color:#333; font-size:0.75rem; letter-spacing:1px; }
+    .nl-btn {
+        background:var(--accent); border:none; color:#fff;
+        padding:1rem; font-family:'DM Sans',sans-serif;
+        font-size:0.6rem; text-transform:uppercase;
+        letter-spacing:3px; font-weight:700; cursor:none;
+        transition:all 0.4s var(--ease); position:relative; overflow:hidden;
+    }
+    .nl-btn::before { content:""; position:absolute; inset:0; background:#fff; transform:translateX(-101%); transition:transform 0.4s var(--ease); }
+    .nl-btn span { position:relative; z-index:1; transition:color 0.3s; }
+    .nl-btn:hover::before { transform:translateX(0); }
+    .nl-btn:hover span { color:var(--accent); }
+
+    /* ══════════════════════════
+       BOTTOM MARQUEE
+    ══════════════════════════ */
+    .marquee-wrap-rev {
+        overflow:hidden; border-top:1px solid var(--border);
+        border-bottom:1px solid var(--border);
+        background:var(--bg2); padding:0.9rem 0;
+        white-space:nowrap; margin-bottom:0;
+        position:relative;
+    }
+    .marquee-wrap-rev::before,.marquee-wrap-rev::after { content:""; position:absolute; top:0; bottom:0; width:100px; z-index:1; pointer-events:none; }
+    .marquee-wrap-rev::before { left:0; background:linear-gradient(90deg,var(--bg2),transparent); }
+    .marquee-wrap-rev::after  { right:0; background:linear-gradient(-90deg,var(--bg2),transparent); }
+    .marquee-track-rev { display:inline-flex; animation:mqRev 55s linear infinite; }
+    @keyframes mqRev { 0% { transform:translateX(-50%); } 100% { transform:translateX(0); } }
+
+    /* ══════════════════════════
+       FOOTER
+    ══════════════════════════ */
+    .footer { padding:80px 0 50px; border-top:1px solid var(--border); position:relative; }
+    .footer::before { content:""; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,var(--accent),transparent); opacity:0.4; }
+    .footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr; gap:5rem; margin-bottom:50px; }
+    .footer-logo { height:32px; margin-bottom:2rem; filter:brightness(0) invert(1); transition:all 0.5s var(--ease); }
+    .footer-logo:hover { filter:drop-shadow(0 0 10px var(--accent)) brightness(1); }
+    .footer-vision h3 { font-family:'Bebas Neue',sans-serif; font-size:1.1rem; letter-spacing:3px; margin-bottom:1rem; }
+    .footer-vision p { color:var(--muted); max-width:300px; font-size:0.88rem; line-height:1.7; }
+    .footer-links h4 { font-size:0.6rem; color:var(--accent); letter-spacing:4px; margin-bottom:1.8rem; font-weight:700; text-transform:uppercase; }
+    .footer-links ul { list-style:none; }
+    .footer-links ul li { margin-bottom:1rem; }
+    .footer-links ul li a { text-decoration:none; color:var(--muted); font-size:0.82rem; text-transform:uppercase; letter-spacing:1.5px; transition:all 0.4s var(--ease); }
+    .footer-links ul li a:hover { color:var(--text); letter-spacing:2.5px; }
+    .footer-bottom { text-align:center; border-top:1px solid rgba(255,255,255,0.04); padding-top:35px; }
+    .copyright { color:#333; font-size:0.6rem; letter-spacing:2.5px; text-transform:uppercase; }
+
+    /* ══════════════════════════
+       HIDDEN STATE FOR FILTER
+    ══════════════════════════ */
+    .blog-card.hidden { display:none; }
+    .blog-card.featured.hidden { display:none; }
+
+    /* ══════════════════════════
+       RESPONSIVE
+    ══════════════════════════ */
+    @media (max-width: 1024px) {
+        .blog-grid { grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .blog-card.featured { grid-column: span 2; }
+    }
+    @media (max-width: 768px) {
+        .blog-grid { grid-template-columns: 1fr; gap: 1.2rem; }
+        .blog-card.featured { grid-column: span 1; }
+        .about-grid { grid-template-columns:1fr; gap:4rem; }
+        .nl-box { grid-template-columns:1fr; gap:3rem; padding:2.5rem; }
+        .footer-grid { grid-template-columns:1fr; gap:3rem; text-align:center; }
+        .footer-vision p { margin:0 auto; }
+        .container { padding:0 1.5rem; }
+        .hero-bottom { grid-template-columns:1fr; gap:2rem; }
+        .hero-stats { justify-content:flex-start; }
+        .filter-bar { flex-direction:column; align-items:flex-start; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+        *,*::before,*::after { animation-duration:0.01ms !important; transition-duration:0.01ms !important; }
+    }
+    </style>
+</head>
+<body>
+
+<div class="page-transition" id="pageTransition"></div>
+<div class="scroll-progress" id="scrollProgress"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<div class="bg-layer">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+</div>
+<div class="bg-grid"></div>
+
+<!-- PILL NAV -->
+<nav class="pill-nav" id="pillNav">
+    <a href="index.html" class="nav-item" data-page="index.html">
+        <span class="nav-icon"><i class="fas fa-house"></i></span>
+        <span class="nav-label">Home</span>
+    </a>
+    <a href="about.html" class="nav-item" data-page="about.html">
+        <span class="nav-icon"><i class="fas fa-user"></i></span>
+        <span class="nav-label">About</span>
+    </a>
+    <a href="portfolio.html" class="nav-item" data-page="portfolio.html">
+        <span class="nav-icon"><i class="fas fa-briefcase"></i></span>
+        <span class="nav-label">Portfolio</span>
+    </a>
+    <a href="blog.html" class="nav-item" data-page="blog.html">
+        <span class="nav-icon"><i class="fas fa-pen-nib"></i></span>
+        <span class="nav-label">Blog</span>
+    </a>
+    <a href="contact.html" class="nav-item" data-page="contact.html">
+        <span class="nav-icon"><i class="fas fa-envelope"></i></span>
+        <span class="nav-label">Contact</span>
+    </a>
+</nav>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true">
+    <div class="modal-box" id="modalBox">
+        <div class="modal-header">
+            <div class="modal-meta" id="modalMeta"></div>
+            <button class="modal-close" id="modalClose" aria-label="Close"><i class="fas fa-times"></i></button>
+            <h2 class="modal-title" id="modalTitle"></h2>
+        </div>
+        <div class="modal-body">
+            <div class="modal-body-inner" id="modalContent"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ HERO ══ -->
+<section class="blog-hero">
+    <div class="hero-bg-text" aria-hidden="true">BLOG</div>
+    <div class="hero-slab" aria-hidden="true"></div>
+    <div class="container">
+        <div class="hero-content">
+            <p class="hero-eyebrow">
+                <span class="line"></span>
+                Writing &amp; Reflection
+                <span class="dot"></span>
+            </p>
+            <h1 class="hero-title">
+                <span class="line1">QUIET</span>
+                <span class="line2">WORDS.</span>
+                <span class="line3">LOUD IDEAS.</span>
+            </h1>
+            <div class="hero-bottom">
+                <p class="hero-desc">
+                    A personal space where I document the process — the design decisions, development lessons, and moments of clarity that happen between the lines of code.
+                </p>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <span class="stat-n" id="counterPosts">0</span>
+                        <span class="stat-l">Total Posts</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-n" id="counterCats">0</span>
+                        <span class="stat-l">Categories</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-n">2026</span>
+                        <span class="stat-l">Active Since</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══ MARQUEE ══ -->
+<div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee-track">
+        <span class="mq-item"><strong>Design</strong> <span class="mq-sep">·</span> Web Development <span class="mq-sep">·</span> <strong>Process</strong> <span class="mq-sep">·</span> Reflection <span class="mq-sep">·</span> <strong>Typography</strong> <span class="mq-sep">·</span> UI/UX <span class="mq-sep">·</span> <strong>Craft</strong> <span class="mq-sep">·</span> Intention <span class="mq-sep">·</span></span>
+        <span class="mq-item"><strong>Design</strong> <span class="mq-sep">·</span> Web Development <span class="mq-sep">·</span> <strong>Process</strong> <span class="mq-sep">·</span> Reflection <span class="mq-sep">·</span> <strong>Typography</strong> <span class="mq-sep">·</span> UI/UX <span class="mq-sep">·</span> <strong>Craft</strong> <span class="mq-sep">·</span> Intention <span class="mq-sep">·</span></span>
+        <span class="mq-item"><strong>Design</strong> <span class="mq-sep">·</span> Web Development <span class="mq-sep">·</span> <strong>Process</strong> <span class="mq-sep">·</span> Reflection <span class="mq-sep">·</span> <strong>Typography</strong> <span class="mq-sep">·</span> UI/UX <span class="mq-sep">·</span> <strong>Craft</strong> <span class="mq-sep">·</span> Intention <span class="mq-sep">·</span></span>
+    </div>
+</div>
+
+<!-- ══ FILTER + GRID ══ -->
+<section class="filter-section">
+    <div class="container">
+        <div class="filter-bar reveal">
+            <div class="filter-left">
+                <span class="filter-label"><i class="fas fa-sliders" style="color:var(--accent);margin-right:6px;"></i> Filter</span>
+                <div class="filter-pills" id="filterPills">
+                    <button class="pill active" data-filter="all"><span>All Posts</span></button>
+                    <button class="pill" data-filter="design"><span>Design</span></button>
+                    <button class="pill" data-filter="development"><span>Development</span></button>
+                    <button class="pill" data-filter="thoughts"><span>Thoughts</span></button>
+                </div>
+            </div>
+            <span class="post-count">Showing <span id="visibleCount">7</span> / 7 posts</span>
+        </div>
+
+        <!-- CARD GRID -->
+        <div class="blog-grid" id="blogGrid">
+
+            <!-- 01 — FEATURED -->
+            <div class="blog-card featured reveal" data-category="design" data-post="whitespace">
+                <div class="card-image">
+                    <div class="card-image-inner">DESIGN</div>
+                    <div class="card-image-icon"><i class="fas fa-pen-ruler"></i> Design Philosophy</div>
+                </div>
+                <div class="card-corner">Featured</div>
+                <div class="card-num" aria-hidden="true">01</div>
+                <div class="card-inner">
+                    <div class="card-meta">
+                        <span class="cat-tag">Design Philosophy</span>
+                        <span class="card-date">March 2026</span>
+                        <span class="card-read"><i class="far fa-clock"></i> 7 min</span>
+                    </div>
+                    <h2 class="card-title">Why <span class="hl">Whitespace</span> Is the Most Powerful Tool in a Designer's Arsenal</h2>
+                    <p class="card-excerpt">We're so conditioned to fill every pixel that we forget silence is a language too. Whitespace isn't empty — it's breathing room, hierarchy, and intention made visible.</p>
+                    <div class="card-progress-bar"></div>
+                    <button class="card-action" data-post="whitespace"><span>Read Post</span> <i class="fas fa-arrow-right"></i></button>
+                </div>
+                <div class="card-divider"></div>
+            </div>
+
+            <!-- 02 -->
+            <div class="blog-card reveal reveal-delay-1" data-category="design" data-post="typography">
+                <div class="card-image">
+                    <div class="card-image-inner">TYPE</div>
+                    <div class="card-image-icon"><i class="fas fa-font"></i> Design</div>
+                </div>
+                <div class="card-num" aria-hidden="true">02</div>
+                <div class="card-inner">
+                    <div class="card-meta">
+                        <span class="cat-tag">Design</span>
+                        <span class="card-date">Feb 2026</span>
+                        <span class="card-read"><i class="far fa-clock"></i> 5 min</span>
+                    </div>
+                    <h2 class="card-title">The <span class="hl">Typography</span> Rules I Break on Purpose</h2>
+                    <p class="card-excerpt">Rules give you a foundation. Breaking them with intention gives you a voice.</p>
+                    <div class="card-progress-bar"></div>
+                    <button class="card-action" data-post="typography"><span>Read Post</span> <i class="fas fa-arrow-right"></i></button>
+                </div>
+                <div class="card-divider"></div>
+            </div>
+
+            <!-- 03 -->
+            <div class="blog-card reveal reveal-delay-1" data-category="development" data-post="css">
+                <div class="card-image">
+                    <div class="card-image-inner">CSS</div>
+                    <div class="card-image-icon"><i class="fab fa-css3-alt"></i> Development</div>
+                </div>
+                <div class="card-num" aria-hidden="true">03</div>
+                <div class="card-inner">
+                    <div class="card-meta">
+                        <span class="cat-tag">Development</span>
+                        <span class="card-date">Feb 2026</span>
+                        <span class="card-read"><i class="far fa-clock"></i> 6 min</span>
+                    </div>
+                    <h2 class="card-title">CSS Is a <span class="hl">Design Tool</span>, Not a Styling Afterthought</h2>
+                    <p class="card-excerpt">When you stop thinking of CSS as something that "just styles things" and start treating it as creative infrastructure, your projects transform.</p>
+                    <div class="card-progress-bar"></div>
+                    <button class="card-action" data-post="css"><span>Read Post</span> <i class="fas fa-arrow-right"></i></button>
+                </div>
+                <div class="card-divider"></div>
+            </div>
+
+            <!-- 04 -->
+            <div class="blog-card reveal reveal-delay-2" data-category="thoughts" data-post="philosophy">
+                <div class="card-image">
+                    <div class="card-image-inner">MIND</div>
+                    <div class="card-image-icon"><i class="fas fa-brain"></i> Thoughts</div>
+                </div>
+                <div class="card-num" aria-hidden="true">04</div>
+                <div class="card-inner">
+                    <div class="card-meta">
+                        <span class="cat-tag">Thoughts</span>
+                        <span class="card-date">Jan 2026</span>
+                        <span class="card-read"><i class="far fa-clock"></i> 4 min</span>
+                    </div>
+                    <h2 class="card-title">What <span class="hl">"Built from Quiet Moments"</span> Actually Means</h2>
+                    <p class="card-excerpt">My personal philosophy encoded in four words. A reflection on patience and slow craftsmanship.</p>
+                    <div class="card-progress-bar"></div>
+                    <button class="card-action" data-post="philosophy"><span>Read Post</span> <i class="fas fa-arrow-right"></i></button>
+                </div>
+                <div class="card-divider"></div>
+            </div>
+
+            <!-- 05 -->
+            <div class="blog-card reveal reveal-delay-2" data-category="development" data-post="responsive">
+                <div class="card-image">
+                    <div class="card-image-inner">RWD</div>
+                    <div class="card-image-icon"><i class="fas fa-mobile-screen-button"></i> Development</div>
+                </div>
+                <div class="card-num" aria-hidden="true">05</div>
+                <div class="card-inner">
+                    <div class="card-meta">
+                        <span class="cat-tag">Development</span>
+                        <span class="card-date">Jan 2026</span>
+                        <span class="card-read"><i class="far fa-clock"></i> 5 min</span>
+                    </div>
+                    <h2 class="card-title">Responsive Design Is <span class="hl">Empathy</span>, Not a Checklist</h2>
+                    <p class="card-excerpt">Designing for every screen isn't about breakpoints. It's about understanding someone viewing your work on a device you didn't anticipate.</p>
+                    <div class="card-progress-bar"></div>
+                    <button class="card-action" data-post="responsive"><span>Read Post</span> <i class="fas fa-arrow-right"></i></button>
+                </div>
+                <div class="card-divider"></div>
+            </div>
+
+            <!-- 06 -->
+            <div class="blog-card reveal reveal-delay-3" data-category="design" data-post="darkmode">
+                <div class="card-image">
+                    <div class="card-image-inner">DARK</div>
+                    <div class="card-image-icon"><i class="fas fa-moon"></i> Design</div>
+                </div>
+                <div class="card-num" aria-hidden="true">06</div>
+                <div class="card-inner">
+                    <div class="card-meta">
+                        <span class="cat-tag">Design</span>
+                        <span class="card-date">Dec 2025</span>
+                        <span class="card-read"><i class="far fa-clock"></i> 8 min</span>
+                    </div>
+                    <h2 class="card-title">Dark Mode Done <span class="hl">Right</span>: Contrast &amp; Depth</h2>
+                    <p class="card-excerpt">Dark UI isn't just inverting colors. It's rethinking luminance, depth layering, and how light behaves in a dark environment.</p>
+                    <div class="card-progress-bar"></div>
+                    <button class="card-action" data-post="darkmode"><span>Read Post</span> <i class="fas fa-arrow-right"></i></button>
+                </div>
+                <div class="card-divider"></div>
+            </div>
+
+            <!-- 07 -->
+            <div class="blog-card reveal reveal-delay-3" data-category="thoughts" data-post="bsit">
+                <div class="card-image">
+                    <div class="card-image-inner">BSIT</div>
+                    <div class="card-image-icon"><i class="fas fa-graduation-cap"></i> Thoughts</div>
+                </div>
+                <div class="card-num" aria-hidden="true">07</div>
+                <div class="card-inner">
+                    <div class="card-meta">
+                        <span class="cat-tag">Thoughts</span>
+                        <span class="card-date">Nov 2025</span>
+                        <span class="card-read"><i class="far fa-clock"></i> 6 min</span>
+                    </div>
+                    <h2 class="card-title">Learning BSIT as a <span class="hl">Creative</span>: Finding the Balance</h2>
+                    <p class="card-excerpt">Being design-minded in a technical course isn't a conflict. It's an advantage — navigating logic and creativity at university.</p>
+                    <div class="card-progress-bar"></div>
+                    <button class="card-action" data-post="bsit"><span>Read Post</span> <i class="fas fa-arrow-right"></i></button>
+                </div>
+                <div class="card-divider"></div>
+            </div>
+
+        </div><!-- /blog-grid -->
+    </div>
+</section>
+
+<!-- ══ ABOUT + TOPICS ══ -->
+<section class="about-section">
+    <div class="container">
+        <div class="about-grid">
+            <div class="reveal-left">
+                <p class="about-eyebrow">About This Blog</p>
+                <h2 class="about-heading">Honest<br>Thoughts.<br><span class="red">No Filler.</span></h2>
+                <p class="about-body">I write when something clicks — when a design principle finally makes sense, when a piece of code teaches me something about patience, or when I need to process a lesson that a classroom couldn't contain. These posts are honest, unpolished, and entirely mine.</p>
+            </div>
+            <div class="reveal-right reveal-delay-2">
+                <p class="topics-label">Topics Covered</p>
+                <div class="topics-cloud">
+                    <div class="topic-tag"><span>Typography<span class="topic-count">3</span></span></div>
+                    <div class="topic-tag"><span>UI Design<span class="topic-count">4</span></span></div>
+                    <div class="topic-tag"><span>CSS<span class="topic-count">2</span></span></div>
+                    <div class="topic-tag"><span>Responsive<span class="topic-count">2</span></span></div>
+                    <div class="topic-tag"><span>Dark Mode<span class="topic-count">1</span></span></div>
+                    <div class="topic-tag"><span>Figma<span class="topic-count">2</span></span></div>
+                    <div class="topic-tag"><span>Branding<span class="topic-count">2</span></span></div>
+                    <div class="topic-tag"><span>Career<span class="topic-count">3</span></span></div>
+                    <div class="topic-tag"><span>Web Dev<span class="topic-count">3</span></span></div>
+                    <div class="topic-tag"><span>Philosophy<span class="topic-count">2</span></span></div>
+                    <div class="topic-tag"><span>Process<span class="topic-count">3</span></span></div>
+                    <div class="topic-tag"><span>Whitespace<span class="topic-count">1</span></span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══ BOTTOM MARQUEE ══ -->
+<div class="marquee-wrap-rev" aria-hidden="true">
+    <div class="marquee-track-rev">
+        <span class="mq-item"><strong>LSC</strong> <span class="mq-sep">·</span> Built from Quiet Moments <span class="mq-sep">·</span> <strong>BSIT</strong> <span class="mq-sep">·</span> Holy Angel University <span class="mq-sep">·</span> <strong>Web Dev</strong> <span class="mq-sep">·</span> Angeles City <span class="mq-sep">·</span> <strong>2026</strong> <span class="mq-sep">·</span></span>
+        <span class="mq-item"><strong>LSC</strong> <span class="mq-sep">·</span> Built from Quiet Moments <span class="mq-sep">·</span> <strong>BSIT</strong> <span class="mq-sep">·</span> Holy Angel University <span class="mq-sep">·</span> <strong>Web Dev</strong> <span class="mq-sep">·</span> Angeles City <span class="mq-sep">·</span> <strong>2026</strong> <span class="mq-sep">·</span></span>
+        <span class="mq-item"><strong>LSC</strong> <span class="mq-sep">·</span> Built from Quiet Moments <span class="mq-sep">·</span> <strong>BSIT</strong> <span class="mq-sep">·</span> Holy Angel University <span class="mq-sep">·</span> <strong>Web Dev</strong> <span class="mq-sep">·</span> Angeles City <span class="mq-sep">·</span> <strong>2026</strong> <span class="mq-sep">·</span></span>
+    </div>
+</div>
+
+<!-- ══ NEWSLETTER ══ -->
+<section class="nl-section">
+    <div class="container">
+        <div class="nl-box reveal">
+            <div class="nl-bg-word" aria-hidden="true">SUBSCRIBE</div>
+            <div style="position:relative;z-index:1;">
+                <p class="nl-eyebrow">Stay Connected</p>
+                <h2 class="nl-heading">New Posts,<br>Right to You.</h2>
+                <p class="nl-desc">Occasional essays on design, development, and creative thinking. No noise, just the writing.</p>
+            </div>
+            <div class="nl-form">
+                <input type="text"  class="nl-input" placeholder="Your name">
+                <input type="email" class="nl-input" placeholder="Email address">
+                <button class="nl-btn"><span>Subscribe &nbsp;→</span></button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <img src="img/logo.png" alt="LSC Logo" class="footer-logo">
+                <div class="footer-vision">
+                    <h3>Partnership &amp; Innovation</h3>
+                    <p>I am eager to connect and co-create impactful digital solutions that resonate and endure.</p>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Explore</h4>
+                <ul>
+                    <li><a href="about.html">Profile</a></li>
+                    <li><a href="portfolio.html">Work</a></li>
+                    <li><a href="blog.html">Blog</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Connect</h4>
+                <ul>
+                    <li><a href="#">Email</a></li>
+                    <li><a href="https://www.facebook.com/baste.cunanan.3" target="_blank">Facebook</a></li>
+                    <li><a href="https://github.com/Vspecc/Vspecc" target="_blank">GitHub</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p class="copyright">© 2026 Lienne Sebastian Cunanan. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+<!-- ══════════ POST DATA ══════════ -->
+<script>
+const POSTS = {
+    whitespace: {
+        cat: 'Design Philosophy', date: 'March 2026', readtime: '7 min read',
+        title: 'Why <span class="hl">Whitespace</span> Is the Most Powerful Tool in a Designer\'s Arsenal',
+        content: `
+            <p class="modal-lead">"The details are not the details. They make the design." Charles Eames once said this, and of all the details, none is more misunderstood than the space between things.</p>
+            <h3>The Fear of Empty Space</h3>
+            <p>There's a tendency, especially early in your design journey, to fill every inch of available space. It feels productive. It feels complete. A blank area on screen reads like a mistake: something forgotten, something unfinished. But this instinct is wrong, and the sooner you unlearn it, the better your work becomes.</p>
+            <p>Whitespace, or negative space, is not the absence of design. It is design. <strong>It gives your content room to breathe, your hierarchy room to assert itself, and your user's eye a path to follow.</strong> Without it, everything competes for attention and nothing wins.</p>
+            <h3>Micro vs. Macro Whitespace</h3>
+            <p>There are two scales to think about. Micro whitespace is the space within components: the padding inside a button, the line-height of body text, the gap between a label and its input. These small spacings have an enormous impact on readability and comfort.</p>
+            <p>Macro whitespace is the space between sections: the margins, the breathing room between a headline and the next block. This is what gives a layout its sense of calm or tension, its rhythm and flow.</p>
+            <blockquote>"White space is to be regarded as an active element, not a passive background." — Jan Tschichold</blockquote>
+            <h3>Whitespace as a Signal of Confidence</h3>
+            <p>Here's something nobody tells you: generous whitespace signals confidence. When a brand gives itself room, it says: <strong>we don't need to shout</strong>. Think of Apple's product pages, or a luxury fashion label's lookbook. The space itself communicates premium.</p>
+            <p>When in doubt, add more space. Not less. Let your content breathe. The discomfort you feel looking at "empty" space is your own bias. Your users are grateful for it.</p>
+        `
+    },
+    typography: {
+        cat: 'Design', date: 'Feb 2026', readtime: '5 min read',
+        title: 'The <span class="hl">Typography</span> Rules I Break on Purpose',
+        content: `
+            <p class="modal-lead">Every typographic rule was written for a reason. I follow most of them. But the ones I break, I break loudly, deliberately, and with full awareness of what I'm doing.</p>
+            <h3>Rule 1: Don't Mix Too Many Typefaces</h3>
+            <p>The conventional advice is two typefaces maximum per project. I often use three: a display face for hero text, a humanist sans for body, and a monospace for data and labels. <strong>The key isn't the number. It's the contrast and harmony between them.</strong></p>
+            <h3>Rule 2: Body Text Should Be Neutral</h3>
+            <p>There's a school of thought that body text should be invisible. I disagree. The character of your body typeface sets the entire tone of the reading experience. I choose body faces with personality because it makes reading feel like a conversation, not a form.</p>
+            <blockquote>"Typography is what language looks like." — Ellen Lupton</blockquote>
+            <h3>The Rule I Never Break</h3>
+            <p>For all the rules I bend, there's one I hold sacred: <strong>never sacrifice readability for style</strong>. You can have a dramatic display heading. But your body copy must be clear above everything else. That's non-negotiable.</p>
+        `
+    },
+    css: {
+        cat: 'Development', date: 'Feb 2026', readtime: '6 min read',
+        title: 'CSS Is a <span class="hl">Design Tool</span>, Not a Styling Afterthought',
+        content: `
+            <p class="modal-lead">Most developers write CSS reactively. Something doesn't look right, so they add a rule to fix it. I write CSS proactively, as if I'm composing a design system from the ground up.</p>
+            <h3>Custom Properties Are Your Design Tokens</h3>
+            <p>The shift happens when you start using <strong>CSS custom properties not just for colors, but for every system decision</strong>: spacing scales, transition curves, shadow depths, border radii. When these values live in one place, you stop patching inconsistencies and start iterating on a coherent system.</p>
+            <p>A change to <code>--ease</code> in the root ripples through every animation on the page. A change to <code>--accent</code> repaints the entire brand identity instantly.</p>
+            <h3>Transitions as UX Writing</h3>
+            <p>Every transition you write is a micro-interaction — it communicates something about how your interface feels. <strong>The timing function is the personality of the motion.</strong> I spend as much time tuning cubic-bezier curves as I do writing the actual visual styles.</p>
+            <blockquote>"The best interface is no interface. But when you need one, make it feel inevitable."</blockquote>
+            <h3>CSS Is Enough</h3>
+            <p>Before reaching for a JavaScript animation library, ask: can CSS do this? More often than not the answer is yes. CSS today supports scroll-driven animations, container queries, the :has() selector, and logical properties. It's a far more capable design tool than its reputation suggests.</p>
+        `
+    },
+    philosophy: {
+        cat: 'Thoughts', date: 'Jan 2026', readtime: '4 min read',
+        title: 'What <span class="hl">"Built from Quiet Moments"</span> Actually Means',
+        content: `
+            <p class="modal-lead">I have this phrase in my portfolio. People ask me about it. Here's the full story behind four quiet words that describe the only way I know how to build anything worth building.</p>
+            <h3>The Myth of Inspired Bursts</h3>
+            <p>There's a romantic idea that great creative work comes from sudden inspiration: a flash of brilliance at 2am. I've had those moments. But they're not where my best work comes from. My best work comes from sitting down, day after day, in ordinary moments, and making small deliberate decisions.</p>
+            <p><strong>The accumulation of small, careful choices is what builds something good.</strong> Each CSS property I consider. Each font pairing I test. Each component I refactor for clarity. None of them are dramatic. But together, they compound into something that couldn't have been built any other way.</p>
+            <h3>Quiet as a Practice</h3>
+            <p>Working quietly means removing urgency from the process. It means not comparing your timeline to someone else's. It means doing the thing in front of you well, rather than rushing to the next thing.</p>
+            <blockquote>"Quality is not an act, it is a habit." — Aristotle</blockquote>
+            <h3>Why This Matters Now</h3>
+            <p>We live in a culture that rewards speed and volume: more posts, more projects, more output. Every time I've rushed, I've produced work I'm not proud of. Every time I've been patient, I've produced work that lasts. The philosophy isn't romantic. It's just the truth of how good things get made.</p>
+        `
+    },
+    responsive: {
+        cat: 'Development', date: 'Jan 2026', readtime: '5 min read',
+        title: 'Responsive Design Is <span class="hl">Empathy</span>, Not a Checklist',
+        content: `
+            <p class="modal-lead">When I first learned about responsive design, I thought of it as a technical problem: add media queries at 768px and 480px, and you're done. I was completely wrong about what it meant.</p>
+            <h3>It's Not About Breakpoints</h3>
+            <p>Breakpoints are just the mechanism. The actual goal is to create an experience that works for a person you've never met, using a device you've never held, in a context you've never been in. <strong>Responsive design is fundamentally an act of imagination and empathy.</strong></p>
+            <p>I design mobile-first not because it's a best practice, but because it forces me to decide what actually matters. When you have limited real estate, you have to choose. Those choices reveal the core of your design.</p>
+            <h3>The Devices You Don't Test On</h3>
+            <p>Most developers test on their own phone and a tablet emulator in DevTools. But your users might be on a 5-year-old mid-range Android, or a small laptop with a 1366×768 display. The gaps between what you test and what they use is where bad experiences live.</p>
+            <blockquote>"The best responsive design is the one you never notice. It just works, everywhere, always."</blockquote>
+            <h3>Fluid Over Fixed</h3>
+            <p>The shift from fixed pixel values to fluid, relative units like <code>rem</code>, <code>em</code>, <code>%</code>, and <code>clamp()</code> is the single most impactful change you can make. <strong>Fluid typography and fluid spacing eliminate 80% of your breakpoint problems before you even write a media query.</strong></p>
+        `
+    },
+    darkmode: {
+        cat: 'Design', date: 'Dec 2025', readtime: '8 min read',
+        title: 'Dark Mode Done <span class="hl">Right</span>: A Study in Contrast &amp; Depth',
+        content: `
+            <p class="modal-lead">Dark mode is not "just put dark backgrounds everywhere." Done poorly, it strains the eyes and kills visual hierarchy. Done right, it creates depth, drama, and a premium feel that light mode simply can't replicate.</p>
+            <h3>The Luminance Inversion Problem</h3>
+            <p>The biggest mistake in dark UI design is inverting a light theme. You end up with pure white text on pure black — which is actually harder to read due to the halation effect. <strong>The fix is to use off-black backgrounds and off-white text.</strong> My go-to: <code>#050505</code> background, <code>#f0f0f0</code> foreground. The 5% softness makes a massive difference in reading comfort.</p>
+            <h3>Elevation Through Lightness</h3>
+            <p>In light mode, you create depth with shadows. In dark mode, you create elevation by making higher surfaces lighter. Cards float above the background because they're <code>#0d0d0d</code> while the page is <code>#050505</code>. This mimics how physical surfaces catch ambient light.</p>
+            <ul>
+                <li>Page background: <code>#050505</code></li>
+                <li>Card surface: <code>#0d0d0d</code></li>
+                <li>Elevated modal: <code>#111111</code></li>
+                <li>Tooltip / highest: <code>#1a1a1a</code></li>
+            </ul>
+            <blockquote>"Dark mode done right isn't dark. It's deep."</blockquote>
+            <h3>Accent Colors in Dark Environments</h3>
+            <p>Saturated accent colors behave differently on dark backgrounds — they glow. Used sparingly, a vivid red or electric blue on near-black creates a striking focal point. <strong>In dark mode, your accent color is louder than in light mode — treat it accordingly.</strong></p>
+        `
+    },
+    bsit: {
+        cat: 'Thoughts', date: 'Nov 2025', readtime: '6 min read',
+        title: 'Learning BSIT as a <span class="hl">Creative</span>: Finding the Balance',
+        content: `
+            <p class="modal-lead">BSIT is not a design degree. Most of my classmates are engineers at heart. They think in systems and logic. I think in systems and aesthetics. For a long time, I felt like I didn't quite fit. Then I realised that was exactly the point.</p>
+            <h3>The Tension Is the Advantage</h3>
+            <p>When you're a creative in a technical environment, you're constantly translating between the language of beauty and the language of function. <strong>It forces you to justify your design decisions with logic, and your logical decisions with design thinking.</strong> You can't hide behind "it looks good" or "the algorithm says so."</p>
+            <h3>What I've Learned from Engineers</h3>
+            <p>My technically-minded classmates have taught me to think about scalability: not just "does this look good in the mockup" but "does this hold up when the data changes, when the screen rotates, when the user is unexpected?" That discipline has made me a fundamentally better front-end developer.</p>
+            <blockquote>"A great product is where engineering and design become indistinguishable." — Jony Ive</blockquote>
+            <h3>What I Bring to the Table</h3>
+            <p>In return, I bring a sensitivity to user experience that pure engineering rarely produces on its own. I notice when something feels off before I can explain why. <strong>In a team of engineers, a designer who codes is worth twice their weight in gold.</strong> I'm still becoming that person, but I know the direction I'm heading.</p>
+        `
+    }
+};
+</script>
+
+<script>
+/* ──────────── CURSOR ──────────── */
+const dot  = document.getElementById('cursorDot');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.transform = `translate(${mx-3}px,${my-3}px)`;
+});
+(function tick(){
+    rx += (mx-rx-17)*0.11;
+    ry += (my-ry-17)*0.11;
+    ring.style.transform = `translate(${rx}px,${ry}px)`;
+    requestAnimationFrame(tick);
+})();
+document.querySelectorAll('a,button,.blog-card,.topic-tag').forEach(el=>{
+    el.addEventListener('mouseenter',()=>ring.classList.add('hovered'));
+    el.addEventListener('mouseleave',()=>ring.classList.remove('hovered'));
+});
+document.addEventListener('mousedown',()=>ring.classList.add('clicking'));
+document.addEventListener('mouseup',()=>ring.classList.remove('clicking'));
+
+/* ──────────── SCROLL PROGRESS ──────────── */
+const prog = document.getElementById('scrollProgress');
+window.addEventListener('scroll',()=>{
+    prog.style.width = (window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%';
+},{passive:true});
+
+/* ──────────── REVEAL ──────────── */
+const revObs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting) e.target.classList.add('is-visible');});
+},{threshold:0.06});
+document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el=>revObs.observe(el));
+setTimeout(()=>{
+    document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el=>{
+        if(el.getBoundingClientRect().top < window.innerHeight) el.classList.add('is-visible');
+    });
+},120);
+
+/* ──────────── COUNTER ANIMATION ──────────── */
+function animCount(el, target, duration=1800){
+    let start=null;
+    function step(ts){
+        if(!start) start=ts;
+        const pct = Math.min((ts-start)/duration,1);
+        const ease = 1-Math.pow(1-pct,4);
+        el.textContent = Math.round(ease*target).toString().padStart(2,'0');
+        if(pct<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+}
+// Trigger counters after hero animation
+setTimeout(()=>{
+    animCount(document.getElementById('counterPosts'),7);
+    animCount(document.getElementById('counterCats'),3,1200);
+},1200);
+
+/* ──────────── MODAL ──────────── */
+const overlay  = document.getElementById('modalOverlay');
+const modalMeta  = document.getElementById('modalMeta');
+const modalTitle = document.getElementById('modalTitle');
+const modalContent = document.getElementById('modalContent');
+
+function openModal(postKey){
+    const p = POSTS[postKey];
+    if(!p) return;
+    modalMeta.innerHTML = `
+        <span class="modal-cat">${p.cat}</span>
+        <span class="modal-date">${p.date}</span>
+        <span class="modal-readtime"><i class="far fa-clock"></i> ${p.readtime}</span>`;
+    modalTitle.innerHTML = p.title;
+    modalContent.innerHTML = p.content;
+    overlay.classList.add('open');
+    document.body.style.overflow='hidden';
+    // Scroll modal to top
+    document.getElementById('modalBox').scrollTop=0;
+}
+function closeModal(){
+    overlay.classList.remove('open');
+    document.body.style.overflow='';
+}
+
+// Card action buttons
+document.querySelectorAll('.card-action').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+        e.stopPropagation();
+        openModal(btn.dataset.post);
+    });
+});
+// Clicking entire card (except button)
+document.querySelectorAll('.blog-card').forEach(card=>{
+    card.addEventListener('click',e=>{
+        if(e.target.closest('.card-action')) return;
+        const post = card.dataset.post;
+        if(post) openModal(post);
+    });
+});
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+overlay.addEventListener('click',e=>{ if(e.target===overlay) closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+/* ──────────── FILTER ──────────── */
+const pills    = document.querySelectorAll('.pill');
+const cards    = document.querySelectorAll('.blog-card');
+const countEl  = document.getElementById('visibleCount');
+
+pills.forEach(btn=>{
+    btn.addEventListener('click',()=>{
+        pills.forEach(p=>p.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.filter;
+        let visible=0;
+        cards.forEach((c,i)=>{
+            const show = f==='all' || c.dataset.category===f;
+            if(show){
+                c.classList.remove('hidden');
+                visible++;
+                // Staggered re-entrance
+                c.style.opacity='0';
+                c.style.transform='translateY(20px)';
+                setTimeout(()=>{
+                    c.style.transition='opacity 0.5s ease, transform 0.5s ease';
+                    c.style.opacity='1';
+                    c.style.transform='translateY(0)';
+                    setTimeout(()=>{ c.style.transition=''; c.style.opacity=''; c.style.transform=''; },520);
+                }, i*60);
+            } else {
+                c.classList.add('hidden');
+            }
+        });
+        countEl.textContent = visible;
+        // Featured card loses span when filtered
+        const featured = document.querySelector('.blog-card.featured');
+        if(featured && !featured.classList.contains('hidden')){
+            featured.style.gridColumn='span 2';
+        } else if(featured){
+            featured.style.gridColumn='';
+        }
+    });
+});
+
+/* ──────────── MAGNETIC PILLS ──────────── */
+document.querySelectorAll('.pill, .nl-btn').forEach(btn=>{
+    btn.addEventListener('mousemove',e=>{
+        const r = btn.getBoundingClientRect();
+        btn.style.transform=`translate(${(e.clientX-r.left-r.width/2)*0.2}px,${(e.clientY-r.top-r.height/2)*0.3}px)`;
+    });
+    btn.addEventListener('mouseleave',()=>btn.style.transform='');
+});
+
+/* ──────────── PAGE TRANSITIONS ──────────── */
+document.querySelectorAll('a[href]').forEach(link=>{
+    const href=link.getAttribute('href');
+    if(href&&!href.startsWith('#')&&!href.startsWith('http')&&!href.startsWith('mailto')&&!href.startsWith('javascript')){
+        link.addEventListener('click',e=>{
+            e.preventDefault();
+            document.getElementById('pageTransition').classList.add('entering');
+            setTimeout(()=>window.location.href=href,500);
+        });
+    }
+});
+
+/* ──────────── PILL NAV ACTIVE ──────────── */
+(function(){
+    const page=window.location.pathname.split('/').pop()||'index.html';
+    document.querySelectorAll('.pill-nav .nav-item').forEach(item=>{
+        item.classList.toggle('active',item.dataset.page===page||(page===''&&item.dataset.page==='index.html'));
+    });
+})();
+
+/* ──────────── CARD HOVER PARALLAX ──────────── */
+document.querySelectorAll('.blog-card').forEach(card=>{
+    card.addEventListener('mousemove',e=>{
+        const r=card.getBoundingClientRect();
+        const x=(e.clientX-r.left)/r.width-0.5;
+        const y=(e.clientY-r.top)/r.height-0.5;
+        card.style.transform=`perspective(800px) rotateX(${-y*4}deg) rotateY(${x*4}deg) translateY(-8px)`;
+    });
+    card.addEventListener('mouseleave',()=>{
+        card.style.transform='';
+        card.style.transition='transform 0.6s var(--ease), border-color 0.4s var(--ease), background 0.4s var(--ease)';
+        setTimeout(()=>card.style.transition='',620);
+    });
+});
+</script>
+<script src="animations.js"></script>
+</body>
+</html>
